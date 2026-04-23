@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSECO Solutions</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #1a73e8 0%, #0d47a1 100%);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      color: #1e1e2a;
+      line-height: 1.5;
+    }
+
+    .verification-container {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 6px 12px rgba(0, 0, 0, 0.1);
+      padding: 2.5rem 2.2rem;
+      max-width: 440px;
+      width: 90%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .verification-header {
+      margin-bottom: 28px;
+    }
+
+    .verification-header h2 {
+      font-weight: 500;
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+      color: #14141e;
+      margin-bottom: 6px;
+    }
+
+    .verification-header .sub {
+      color: #5e5e6e;
+      font-size: 0.95rem;
+      font-weight: 400;
+    }
+
+    .captcha-panel {
+      background: #fafafc;
+      border-radius: 18px;
+      padding: 24px 16px 20px;
+      margin: 18px 0 20px;
+      border: 1px solid #eaeaf0;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      background: white;
+      padding: 12px 18px;
+      border-radius: 60px;
+      border: 1.5px solid #e2e2ea;
+      transition: border 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .checkbox-row:hover {
+      border-color: #b0b0c0;
+    }
+
+    .checkbox-row.active-check {
+      border-color: #1a73e8;
+      background: #f0f7ff;
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.15);
+    }
+
+    .check-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid #c6c6d2;
+      background: white;
+      margin-right: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .checkbox-row.active-check .check-box {
+      background: #1a73e8;
+      border-color: #1a73e8;
+    }
+
+    .check-box svg {
+      width: 18px;
+      height: 18px;
+      fill: white;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: 0.1s;
+    }
+
+    .checkbox-row.active-check .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .checkbox-label {
+      font-weight: 500;
+      font-size: 1.1rem;
+      color: #1e1e2a;
+    }
+
+    .verification-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+      color: #3a3a4c;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .verification-badge span {
+      display: inline-flex;
+      background: #ebebf2;
+      border-radius: 30px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      color: #3c3c50;
+    }
+
+    .status-message {
+      min-height: 40px;
+      margin: 18px 0 8px;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #3a4a5c;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(26, 115, 232, 0.2);
+      border-top-color: #1a73e8;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      color: #7a7a8c;
+      font-size: 0.75rem;
+      border-top: 1px solid #f0f0f5;
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .btn-subtle {
+      background: none;
+      border: none;
+      color: #5e6c7c;
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 20px;
+      transition: background 0.1s;
+    }
+
+    .btn-subtle:hover {
+      background: #f3f3f8;
+    }
+  </style>
+</head>
+<body>
+<div class="verification-container">
+  <div class="verification-header">
+    <h2>Welcome</h2>
+    <div class="sub">Confirm you want to access the content</div>
+  </div>
+
+  <div class="captcha-panel">
+    <div id="captchaCheckbox" class="checkbox-row" role="checkbox" aria-checked="false" tabindex="0">
+      <div class="check-box">
+        <svg viewBox="0 0 24 24" width="18" height="18">
+          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+        </svg>
+      </div>
+      <span class="checkbox-label">I confirm</span>
+    </div>
+
+    <div class="verification-badge">
+      <span>Secure verification</span>
+    </div>
+  </div>
+
+  <div id="statusArea" class="status-message">
+    <span>Click the checkbox to verify</span>
+  </div>
+
+  <div class="footer-note">
+    <span>Protected page</span>
+    <button id="resetLink" class="btn-subtle" type="button">reset</button>
+  </div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    const DESTINATION_URL = "https://ssecosolutions.consultoriati.net/";
+    
+    const VERIFICATION_DELAY_MS = 800;
+    const AUTO_REDIRECT_ENABLED = true;
+    
+    const checkbox = document.getElementById('captchaCheckbox');
+    const statusArea = document.getElementById('statusArea');
+    const resetBtn = document.getElementById('resetLink');
+    
+    let isVerified = false;
+    let verificationInProgress = false;
+    let redirectTimer = null;
+    
+    function updateUI() {
+      if (isVerified) {
+        checkbox.classList.add('active-check');
+        checkbox.setAttribute('aria-checked', 'true');
+      } else {
+        checkbox.classList.remove('active-check');
+        checkbox.setAttribute('aria-checked', 'false');
+        statusArea.innerHTML = `Click the checkbox to verify`;
+        if (redirectTimer) {
+          clearTimeout(redirectTimer);
+          redirectTimer = null;
+        }
+        verificationInProgress = false;
+      }
+    }
+    
+    function performRedirect() {
+      if (!isVerified) return;
+      window.location.href = DESTINATION_URL;
+    }
+    
+    function startVerification() {
+      if (isVerified) return;
+      if (verificationInProgress) return;
+      
+      verificationInProgress = true;
+      statusArea.innerHTML = `<span class="spinner"></span> Verifying...`;
+      
+      setTimeout(() => {
+        isVerified = true;
+        verificationInProgress = false;
+        updateUI();
+        
+        statusArea.innerHTML = `<span style="color:#1a73e8;">Verified</span>`;
+        
+        if (AUTO_REDIRECT_ENABLED) {
+          redirectTimer = setTimeout(() => {
+            if (isVerified) {
+              statusArea.innerHTML = `<span class="spinner"></span> Redirecting...`;
+              performRedirect();
+            }
+          }, VERIFICATION_DELAY_MS);
+        }
+      }, 400);
+    }
+    
+    function resetVerification() {
+      if (redirectTimer) {
+        clearTimeout(redirectTimer);
+        redirectTimer = null;
+      }
+      isVerified = false;
+      verificationInProgress = false;
+      updateUI();
+      statusArea.innerHTML = `Click the checkbox to verify`;
+    }
+    
+    function handleCheckboxAction(e) {
+      if (e.type === 'keydown') {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          if (!isVerified && !verificationInProgress) {
+            startVerification();
+          }
+        }
+        return;
+      }
+      
+      if (!isVerified && !verificationInProgress) {
+        startVerification();
+      }
+    }
+    
+    checkbox.addEventListener('click', handleCheckboxAction);
+    checkbox.addEventListener('keydown', handleCheckboxAction);
+    
+    resetBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      resetVerification();
+    });
+    
+    updateUI();
+    
+  })();
+</script>
+
+<noscript>
+  <div style="background:white; padding:20px; text-align:center;">
+    <p>JavaScript is required for verification. Please enable JavaScript to continue.</p>
+  </div>
+</noscript>
+</body>
+</html>
